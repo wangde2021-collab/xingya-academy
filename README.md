@@ -4,6 +4,25 @@
 
 **在线体验：** https://xingya-academy.surge.sh/
 
+## 独立游戏页面
+
+每款游戏都有独立网址，打开即进入对应游戏，页内可切换学科题库并返回首页：
+
+| 游戏 | 独立页面 |
+| --- | --- |
+| 青蛙过河 | https://xingya-academy.surge.sh/games/frog.html |
+| 打地鼠 | https://xingya-academy.surge.sh/games/mole.html |
+| 吃豆人 | https://xingya-academy.surge.sh/games/pacman.html |
+| 小蜜蜂 | https://xingya-academy.surge.sh/games/bee.html |
+| 打砖块 | https://xingya-academy.surge.sh/games/brick.html |
+| 泡泡龙 | https://xingya-academy.surge.sh/games/bubble.html |
+| 拼字方块 | https://xingya-academy.surge.sh/games/tetris.html |
+| 贪吃蛇 | https://xingya-academy.surge.sh/games/snake.html |
+| 连连看 | https://xingya-academy.surge.sh/games/match.html |
+| 祖玛 | https://xingya-academy.surge.sh/games/zuma.html |
+| 下100层 | https://xingya-academy.surge.sh/games/down.html |
+| 知识扫雷 | https://xingya-academy.surge.sh/games/mines.html |
+
 ## 12 款游戏
 
 | 游戏 | 玩法改造 | 代表题库 |
@@ -23,7 +42,7 @@
 
 ## 功能
 
-- 首页游戏选择、每款游戏多学科题库切换、玩法说明与最佳成绩
+- 首页游戏选择、12 个独立游戏页面、每款游戏多学科题库切换、玩法说明与最佳成绩
 - 得分、连击、生命 / 计时、进度条、关卡切换
 - 答错弹出正确答案与一句话解析，可继续挑战
 - 过关结算（星级、得分、准确率、最高连击）、学习报告、学科练习分布

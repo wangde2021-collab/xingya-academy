@@ -233,19 +233,33 @@ export function fitText(ctx, text, maxWidth, startSize, minSize = 10, weight = 8
 export const App = {
   screen: null, overlay: null, toastRoot: null, host: null, current: null, games: {},
   filter: "all",
+  standaloneGame: null,
   init(games) {
     this.games = games;
     this.screen = $("#screen");
     this.overlay = $("#overlay-root");
     this.toastRoot = $("#toast-root");
+    this.standaloneGame = document.documentElement.dataset.game || null;
+    if (this.standaloneGame && !getGame(this.standaloneGame)) this.standaloneGame = null;
     Store.load();
     window.addEventListener("hashchange", () => this.route());
-    if (!location.hash) history.replaceState(null, "", "#/home");
+    if (!this.standaloneGame && !location.hash) history.replaceState(null, "", "#/home");
     this.route();
   },
   route() {
-    const hash = location.hash || "#/home";
+    const hash = location.hash || "";
     const parts = hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+    if (this.standaloneGame) {
+      const id = this.standaloneGame;
+      const g = getGame(id);
+      if (parts[0] === "play" && parts[1] === id && parts[2] && this.games[id] && g.packs.includes(parts[2])) return this.renderGame(id, parts[2]);
+      if (parts[0] === "game" && parts[1] === id) return this.renderIntro(id, parts[2] || null);
+      if (parts[0] === "report") { location.replace("../index.html#/report"); return; }
+      if (parts[0] === "home") { location.href = "../index.html"; return; }
+      if (parts[1] && parts[1] !== id && getGame(parts[1])) { location.href = "../" + parts[1] + ".html"; return; }
+      const q = new URLSearchParams(location.search).get("pack");
+      return this.renderIntro(id, q);
+    }
     if (parts[0] === "report") return this.renderReport();
     if (parts[0] === "game" && parts[1] && getGame(parts[1])) return this.renderIntro(parts[1], parts[2] || null);
     if (parts[0] === "play" && parts[1] && parts[2] && this.games[parts[1]]) {
@@ -255,6 +269,10 @@ export const App = {
     return this.renderHome();
   },
   navigate(hash) {
+    if (this.standaloneGame && (hash === "#/home" || hash === "#/report")) {
+      location.href = "../index.html" + (hash === "#/report" ? "#/report" : "");
+      return;
+    }
     if (location.hash === hash) this.route();
     else location.hash = hash;
   },
@@ -299,7 +317,7 @@ export const App = {
                 <span class="hero-kicker">✦ 今日探险</span>
                 <h2>知识闯关岛<br><em>12 款小游戏</em></h2>
                 <p class="hero-desc">语文、数学、英语、地理……每一关都藏着一个小知识。</p>
-                <button class="hero-cta" data-action="hero-start">${played ? "继续闯关" : "开始闯关"} ${ui("arrowRight")}</button>
+                <a class="hero-cta" data-hero-link href="games/${heroGame.id}.html${d.lastPack && heroGame.packs.includes(d.lastPack) ? `?pack=${d.lastPack}` : ""}">${played ? "继续闯关" : "开始闯关"} ${ui("arrowRight")}</a>
               </div>
               <div class="hero-art">${MASCOT}</div>
               <div class="hero-stats">
@@ -334,16 +352,12 @@ export const App = {
     }));
     $$("[data-game]", root).forEach((card) => card.addEventListener("click", () => {
       Sound.play("select");
-      this.navigate(`#/game/${card.dataset.game}`);
     }));
     $$("[data-nav]", root).forEach((b) => b.addEventListener("click", () => { Sound.play("tap"); this.navigate(b.dataset.nav); }));
     $("[data-action='sound']", root).addEventListener("click", (e) => {
       Store.toggleSound(); e.currentTarget.innerHTML = ui(Store.data.sound ? "soundOn" : "soundOff"); Sound.play("tap");
     });
-    $("[data-action='hero-start']", root).addEventListener("click", () => {
-      Sound.play("select");
-      this.navigate(`#/game/${heroGame.id}${d.lastPack && heroGame.packs.includes(d.lastPack) ? "/" + d.lastPack : ""}`);
-    });
+    $("[data-hero-link]", root).addEventListener("click", () => Sound.play("select"));
   },
   gameCard(g, i) {
     const best = Store.bestStars(g.id);
@@ -351,7 +365,7 @@ export const App = {
     const subs = [...new Set(g.packs.map((p) => BANKS[p].subject))];
     const tags = subs.slice(0, 3).map((s) => `<span class="subj-tag" style="--bg:${SUBJECTS[s].bg};--color:${SUBJECTS[s].color}">${SUBJECTS[s].name}</span>`).join("") + (subs.length > 3 ? `<span class="subj-tag" style="--bg:#f1ece2;--color:#7f8aa0">+${subs.length - 3}</span>` : "");
     return `
-      <button class="game-card" data-game="${g.id}" style="--accent:${g.accent};--accent2:${g.accent2};--soft:${g.soft};--i:${i}">
+      <a class="game-card" href="games/${g.id}.html" data-game="${g.id}" style="--accent:${g.accent};--accent2:${g.accent2};--soft:${g.soft};--i:${i}">
         <div class="card-scene">
           <span class="card-no">${String(i + 1).padStart(2, "0")}</span>
           ${played ? "" : `<span class="card-new">NEW</span>`}
@@ -366,7 +380,7 @@ export const App = {
             <span class="card-play">${played ? "再闯一次" : "开始闯关"} ${ui("arrowRight")}</span>
           </div>
         </div>
-      </button>`;
+      </a>`;
   },
   applyFilter(root) {
     const f = this.filter;

@@ -30,7 +30,7 @@ export default class DownGame {
     this.locked = true; this.ended = false;
     this.player = { x: W / 2, y: START_Y - 190, vy: 0, r: R };
     this.cameraY = 0; this.particles = []; this.floors = [];
-    this.dragging = false; this.targetX = W / 2; this.keyLeft = false; this.keyRight = false;
+    this.dragging = false; this.targetX = W / 2; this.keyLeft = false; this.keyRight = false; this.dropped = false;
     this.raf = 0; this.lastT = 0; this.startAt = 0;
     this.host.addCleanup(() => this.destroy());
   }
@@ -79,7 +79,7 @@ export default class DownGame {
   setupRound() {
     const f = this.floor;
     this.player.x = W / 2; this.targetX = W / 2; this.player.y = f.y - 190; this.player.vy = 0;
-    this.cameraY = this.camTarget(); this.dragging = false; this.particles = [];
+    this.cameraY = this.camTarget(); this.dragging = false; this.dropped = false; this.particles = [];
     this.locked = false;
     this.host.setPrompt({ kicker: `第 ${this.roundIndex + 1} / ${this.rounds.length} 层 · 选对平台`, text: f.q, sub: "左右移动小探险家，落到写着正确答案的平台上" });
     this.host.setHUD({ progress: this.roundIndex / this.rounds.length });
@@ -101,13 +101,16 @@ export default class DownGame {
       if (this.keyLeft) p.x -= 390 * dt;
       if (this.keyRight) p.x += 390 * dt;
     }
+    if (this.dragging || this.keyLeft || this.keyRight) this.dropped = true;
     p.x = clamp(p.x, 20, W - 20);
-    // 重力
+    // 重力：第一次移动后才开始下落，留出读题时间
     const prevBottom = p.y + p.r;
-    p.vy = Math.min(660, p.vy + 1050 * dt);
-    p.y += p.vy * dt;
+    if (this.dropped) {
+      p.vy = Math.min(660, p.vy + 1050 * dt);
+      p.y += p.vy * dt;
+    }
     // 平台碰撞
-    if (p.vy > 0) {
+    if (this.dropped && p.vy > 0) {
       for (const pl of f.plats) {
         if (prevBottom <= pl.y + 2 && p.y + p.r >= pl.y && p.x > pl.x - 6 && p.x < pl.x + pl.w + 6) {
           p.y = pl.y - p.r; p.vy = 0;
@@ -117,7 +120,7 @@ export default class DownGame {
       }
     }
     // 踩空
-    if (p.y - p.r > f.y + 92) { this.miss(); return; }
+    if (this.dropped && p.y - p.r > f.y + 92) { this.miss(); return; }
     // 相机
     this.cameraY += (this.camTarget() - this.cameraY) * Math.min(1, dt * 4.5);
     for (const pt of this.particles) { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 200 * dt; pt.life -= dt * 1.5; }

@@ -67,6 +67,7 @@
   position: relative; z-index: 4; display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 16px;
   border-radius: 14px; background: linear-gradient(135deg, #ffd166, #ff9f43); color: #432c00;
   font-weight: 900; font-size: 14px; letter-spacing: .02em;
+  text-decoration: none; -webkit-tap-highlight-color: transparent;
   box-shadow: 0 4px 0 #c66f10, 0 10px 20px rgba(0,0,0,.22); margin-top: 13px;
   transition: transform .15s;
 }
@@ -117,6 +118,7 @@
   position: relative; text-align: left; border-radius: 24px; background: #fff; overflow: hidden;
   border: 2px solid rgba(36, 48, 74, .08); box-shadow: 0 6px 0 rgba(36, 48, 74, .07), 0 12px 22px rgba(36, 48, 74, .07);
   transition: transform .2s var(--ease-out), box-shadow .2s; display: flex; flex-direction: column;
+  text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent;
   animation: cardIn .5s var(--ease-out) both; animation-delay: calc(var(--i) * 35ms);
 }
 @keyframes cardIn { from { opacity: 0; transform: translateY(14px) scale(.97); } }
